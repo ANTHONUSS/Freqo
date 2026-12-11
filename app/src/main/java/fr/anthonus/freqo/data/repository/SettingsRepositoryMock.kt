@@ -4,6 +4,7 @@ import fr.anthonus.freqo.data.model.Settings
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 
+//TODO : put this in his own file
 interface SettingsRepositoryInterface {
 
     val settings: Flow<Settings>

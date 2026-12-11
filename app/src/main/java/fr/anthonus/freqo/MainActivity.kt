@@ -35,6 +35,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
+import fr.anthonus.freqo.ui.components.CreationFab
+import fr.anthonus.freqo.ui.components.CreationSheet
 import fr.anthonus.freqo.ui.navigation.Calendar
 import fr.anthonus.freqo.ui.navigation.Home
 import fr.anthonus.freqo.ui.navigation.Settings
@@ -44,6 +46,7 @@ import fr.anthonus.freqo.ui.navigation.Tab
 import fr.anthonus.freqo.ui.navigation.Task
 import fr.anthonus.freqo.ui.navigation.appEntryProvider
 import fr.anthonus.freqo.ui.theme.FreqoTheme
+import fr.anthonus.freqo.ui.viewmodel.CreationViewModel
 import fr.anthonus.freqo.ui.viewmodel.SettingsViewModel
 
 class MainActivity : ComponentActivity() {
@@ -61,9 +64,12 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun Freqo(
-    settingsViewModel: SettingsViewModel = viewModel()
+    settingsViewModel: SettingsViewModel = viewModel(),
+    creationViewModel: CreationViewModel = viewModel()
 ) {
     val settingsUiState = settingsViewModel.settingsUiState.collectAsStateWithLifecycle()
+    val creationUiState = creationViewModel.creationUiState.collectAsStateWithLifecycle()
+
     var selectedTab by rememberSaveable { mutableStateOf(Tab.HOME) }
 
     val homeBackStack = rememberNavBackStack(Home)
@@ -87,6 +93,10 @@ fun Freqo(
                 onTabSelected = { selectedTab = it },
                 showLabels = settingsUiState.value.settings.showBottomBarLabels
             )
+        },
+
+        floatingActionButton = {
+            CreationFab(onCreate = { creationViewModel.open(it) })
         }
     ) { innerPadding ->
         Box(
@@ -101,6 +111,16 @@ fun Freqo(
                 )
             )
         }
+    }
+
+    if (creationUiState.value.type != null) {
+        CreationSheet(
+            uiState = creationUiState.value,
+            onTaskChange = { creationViewModel.updateTaskDraft(it) },
+            onSpaceChange = { creationViewModel.updateSpaceDraft(it) },
+            onSave = { creationViewModel.save() },
+            onDismiss = { creationViewModel.close() }
+        )
     }
 }
 
