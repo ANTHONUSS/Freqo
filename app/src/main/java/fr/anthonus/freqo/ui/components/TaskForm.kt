@@ -2,27 +2,35 @@ package fr.anthonus.freqo.ui.components
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -34,6 +42,12 @@ import fr.anthonus.freqo.data.model.Priority
 import fr.anthonus.freqo.data.model.RecurrenceRule
 import fr.anthonus.freqo.data.model.Task
 import fr.anthonus.freqo.domain.recurrence.RuleError
+import fr.anthonus.freqo.ui.theme.PriorityHighDark
+import fr.anthonus.freqo.ui.theme.PriorityHighLight
+import fr.anthonus.freqo.ui.theme.PriorityLowDark
+import fr.anthonus.freqo.ui.theme.PriorityLowLight
+import fr.anthonus.freqo.ui.theme.PriorityMediumDark
+import fr.anthonus.freqo.ui.theme.PriorityMediumLight
 
 private val weekDays = listOf(
     "MO" to "L",
@@ -114,17 +128,8 @@ private fun InfoStep(
         )
 
         Text("Priorité", style = MaterialTheme.typography.labelLarge)
-        ConnectedChoiceRow(
-            options = Priority.entries,
+        PrioritySelector(
             selected = task.priority,
-            label = { priority ->
-                when (priority) {
-                    Priority.NONE -> "Aucune"
-                    Priority.LOW -> "Basse"
-                    Priority.MEDIUM -> "Moyenne"
-                    Priority.HIGH -> "Haute"
-                }
-            },
             onSelect = { onTaskChange(task.copy(priority = it)) }
         )
 
@@ -134,6 +139,68 @@ private fun InfoStep(
             label = { Text("Description (optionnelle)") },
             modifier = Modifier.fillMaxWidth()
         )
+    }
+}
+
+@Composable
+private fun PrioritySelector(
+    selected: Priority,
+    onSelect: (Priority) -> Unit
+) {
+    // Expressive standard button group: the pressed button widens, its neighbors shrink
+    ButtonGroup(
+        overflowIndicator = { menuState -> ButtonGroupDefaults.OverflowIndicator(menuState) },
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Priority.entries.forEach { priority ->
+            val label = when (priority) {
+                Priority.NONE -> "Aucune"
+                Priority.LOW -> "Basse"
+                Priority.MEDIUM -> "Moyenne"
+                Priority.HIGH -> "Haute"
+            }
+
+            customItem(
+                buttonGroupContent = {
+                    val interactionSource = remember { MutableInteractionSource() }
+                    val isDark = isSystemInDarkTheme()
+                    val checkedColor = when (priority) {
+                        Priority.NONE -> null
+                        Priority.LOW -> if (isDark) PriorityLowDark else PriorityLowLight
+                        Priority.MEDIUM -> if (isDark) PriorityMediumDark else PriorityMediumLight
+                        Priority.HIGH -> if (isDark) PriorityHighDark else PriorityHighLight
+                    }
+                    ToggleButton(
+                        checked = priority == selected,
+                        onCheckedChange = { onSelect(priority) },
+                        interactionSource = interactionSource,
+                        contentPadding = PaddingValues(horizontal = 8.dp),
+                        colors = checkedColor?.let {
+                            ToggleButtonDefaults.colors(
+                                containerColor = it.copy(alpha = 0.16f),
+                                contentColor = it,
+                                checkedContainerColor = it,
+                                checkedContentColor = if (isDark) Color.Black else Color.White
+                            )
+                        } ?: ToggleButtonDefaults.colors(),
+                        modifier = Modifier
+                            .weight(1f)
+                            .animateWidth(interactionSource, compressionLimit = 8.dp)
+                    ) {
+                        Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                },
+                menuContent = { menuState ->
+                    DropdownMenuItem(
+                        text = { Text(label) },
+                        onClick = {
+                            onSelect(priority)
+                            menuState.dismiss()
+                        }
+                    )
+                }
+            )
+        }
     }
 }
 

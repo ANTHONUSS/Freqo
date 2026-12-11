@@ -20,7 +20,8 @@ import fr.anthonus.freqo.ui.viewmodel.CreationType
 
 @Composable
 fun CreationFab(
-    onCreate: (CreationType) -> Unit
+    onCreate: (CreationType) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
 
@@ -29,6 +30,7 @@ fun CreationFab(
 
     FloatingActionButtonMenu(
         expanded = expanded,
+        modifier = modifier,
         button = {
             ToggleFloatingActionButton(
                 checked = expanded,

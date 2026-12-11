@@ -10,6 +10,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -96,7 +97,10 @@ fun Freqo(
         },
 
         floatingActionButton = {
-            CreationFab(onCreate = { creationViewModel.open(it) })
+            CreationFab(
+                onCreate = { creationViewModel.open(it) },
+                modifier = Modifier.offset(x = 8.dp, y = 34.dp)
+            )
         }
     ) { innerPadding ->
         Box(
@@ -177,7 +181,9 @@ fun FreqoBottomBar(
                     colors = NavigationBarItemDefaults.colors(
                         indicatorColor = MaterialTheme.colorScheme.primaryContainer,
                         selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(
+                            alpha = 0.7f
+                        )
                     )
                 )
             }

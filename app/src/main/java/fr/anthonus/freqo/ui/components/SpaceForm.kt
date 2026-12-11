@@ -50,17 +50,11 @@ fun SpaceForm(
 
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             spaceColors.forEach { hex ->
-                val isSelected = space.colorHex == hex
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .background(Color(hex.toColorInt()), CircleShape)
-                        .border(
-                            width = if (isSelected) 3.dp else 0.dp,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            shape = CircleShape
-                        )
-                        .clickable { onSpaceChange(space.copy(colorHex = hex)) }
+                MorphingSelectable(
+                    selected = space.colorHex == hex,
+                    onClick = { onSpaceChange(space.copy(colorHex = hex)) },
+                    color = Color(hex.toColorInt()),
+                    size = 40.dp
                 )
             }
         }
