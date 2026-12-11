@@ -1,6 +1,9 @@
 package fr.anthonus.freqo.ui.components
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -43,27 +46,30 @@ fun CreationSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState
     ) {
-        when (uiState.type) {
-            CreationType.TASK -> TaskForm(
-                task = uiState.taskDraft,
-                ruleErrors = uiState.ruleErrors,
-                onTaskChange = onTaskChange,
-                onSave = onSave
-            )
-            CreationType.SPACE -> SpaceForm(
-                space = uiState.spaceDraft,
-                onSpaceChange = onSpaceChange,
-                onSave = onSave
-            )
-            null -> {}
-        }
+        // Scrolls when the content no longer fits, e.g. when the keyboard is open
+        Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+            when (uiState.type) {
+                CreationType.TASK -> TaskForm(
+                    task = uiState.taskDraft,
+                    ruleErrors = uiState.ruleErrors,
+                    onTaskChange = onTaskChange,
+                    onSave = onSave
+                )
+                CreationType.SPACE -> SpaceForm(
+                    space = uiState.spaceDraft,
+                    onSpaceChange = onSpaceChange,
+                    onSave = onSave
+                )
+                null -> {}
+            }
 
-        uiState.errorMessage?.let { message ->
-            Text(
-                text = message,
-                color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
-            )
+            uiState.errorMessage?.let { message ->
+                Text(
+                    text = message,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
+                )
+            }
         }
     }
 }
